@@ -7,6 +7,8 @@
   "requireConfig": "required",
   "branchPrefix": "renovatebot/",
   "platformCommit": "enabled",
+  "reportType": "file",
+  "reportPath": "/tmp/renovate-report/report.json",
   "allowedCommands": ["^python3 -I /opt/zystem-tools/nim_sha\\.py$"],
   "packageRules": [
     {

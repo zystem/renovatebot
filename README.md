@@ -1,17 +1,18 @@
 # zystem/renovatebot
 
 Self-hosted [Renovate](https://github.com/renovatebot/renovate) for the
-**public** repositories of zystem: one scheduled GitHub Actions workflow and a
-GitHub App, instead of the hosted Mend app. It exists for one thing the hosted
+repositories of zystem: one scheduled GitHub Actions workflow and a GitHub
+App, instead of the hosted Mend app. It exists for one thing the hosted
 app cannot do: run a command of ours in the branch of an update. Here that
 command puts the right `NIM_SHA256` next to a new `NIM_VERSION` in a
 Dockerfile, so a Nim update is one green pull request instead of a red one.
 
-**Use it** for a public repository of zystem that is on Renovate (the Nim
-projects; the others use Dependabot). **Do not use it** for a private
-repository: this repository is public and so are its Actions logs, which name
-every repository Renovate processes. A private repository stays on Dependabot
-or the hosted app.
+**Use it** for a repository of zystem that is on Renovate (the Nim projects;
+the others use Dependabot). This repository is **private** (set by the owner
+on 2026-12-21): its Actions logs and the run's report name every repository
+Renovate processes, private ones among them, so they are not public. The App
+is installed on all repositories of zystem; `autodiscoverFilter` decides which
+ones Renovate touches.
 
 ```
 schedule (every 4 h) / button
@@ -19,13 +20,17 @@ schedule (every 4 h) / button
         ▼
 .github/workflows/renovate.yml  (this repository)
   ├─ actions/create-github-app-token  ── App "zystem-renovatebot" ──▶ a 1-hour token
-  └─ renovatebot/github-action  ── docker ghcr.io/renovatebot/renovate:<version>@<digest>
-        │   renovate-global.json: autodiscover + autodiscoverFilter,
-        │   allowedCommands = tools/nim_sha.py only (mounted read-only)
-        ▼
-  each repository with the App installed and a renovate.json
-        └─ branch renovatebot/…, pull request; for nim-lang/Nim also
-           python3 -I /opt/zystem-tools/nim_sha.py in that branch
+  ├─ renovatebot/github-action  ── docker ghcr.io/renovatebot/renovate:<version>@<digest>
+  │     renovate-global.json: autodiscover + autodiscoverFilter,
+  │     allowedCommands = tools/nim_sha.py only (mounted read-only),
+  │     reportType file → /tmp/renovate-report/report.json
+  │     │
+  │     ▼
+  │   each repository in the filter that has a renovate.json
+  │     └─ branch renovatebot/…, pull request; for nim-lang/Nim also
+  │        python3 -I /opt/zystem-tools/nim_sha.py in that branch
+  └─ tools/check_report.py report.json → JUnit; the job fails when no
+     repository was processed or an error was recorded
 ```
 
 Only outgoing requests (GitHub API, registries, nim-lang.org): no webhook, no
@@ -34,14 +39,16 @@ run (at most 4 hours, or press "Run workflow").
 
 ## Bring a repository in
 
-1. The repository is public and has a `renovate.json` (Renovate runs only
+1. The repository has a `renovate.json` (Renovate runs only
    where one exists: `requireConfig: required`, no onboarding pull request).
    The shape for a Nim project is in the README of
    [zystem/ci](https://github.com/zystem/ci#how-to-call-them-by-commit-hash-never-by-tag-or-branch).
 2. Add it to `autodiscoverFilter` in [`renovate-global.json`](renovate-global.json)
    (a pull request here).
-3. Add it to the App's repositories (App settings → Install → Configure).
-4. Remove the hosted Mend app from it, or there are two bots.
+3. The App already reaches every repository of zystem (it is installed on
+   all of them); nothing to do there.
+4. Remove the hosted Mend app from it (Settings → Applications → Renovate →
+   Configure), or there are two bots and two Dependency Dashboards.
 5. Watch the first run: the Dependency Dashboard issue appears and the first
    pull requests come from `renovatebot/…` branches.
 
@@ -83,9 +90,13 @@ key.
   nim-lang.org, on this machine and inside the pinned Renovate image;
   `renovate-config-validator --strict` (the pinned image) on both configs;
   actionlint v1.7.12.
-- Not run: the scheduled workflow (the App does not exist yet), Renovate's
-  `installTools` for python inside a real run, the first pull request in
-  nim-posixglob.
+- Run for real (2026-12-21, run 50879049455): Renovate found
+  zystem/nim-posixglob and zystem/renovatebot, extracted 21 and 19
+  dependencies, and created a Dependency Dashboard in each.
+- Not run: Renovate's `installTools` for python and `nim_sha.py` inside a
+  real run (no Nim update has had its turn yet; nim-posixglob's Dockerfile
+  has no `ARG NIM_VERSION` yet), `tools/check_report.py` on a real report
+  (added after that run).
 
 ## Files
 
@@ -95,6 +106,7 @@ key.
 | [`renovate-global.json`](renovate-global.json) | the global config: which repositories, the allowed command, the Nim rule |
 | [`renovate.json`](renovate.json) | this repository's own config (Renovate updates its actions and its own image) |
 | [`tools/nim_sha.py`](tools/nim_sha.py) | the NIM_SHA256 helper |
+| [`tools/check_report.py`](tools/check_report.py) | the verdict of a run, from Renovate's report |
 | [`docs/github-app.md`](docs/github-app.md) | setting up the App |
 
 This repository is updated by its own Renovate, not by Dependabot: the Renovate

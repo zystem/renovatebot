@@ -1,18 +1,22 @@
 name: renovate
 
-# Self-hosted Renovate for the public repositories of zystem: one scheduled run
-# over every repository the GitHub App "zystem-renovatebot" is installed on
-# (autodiscover, narrowed by autodiscoverFilter in renovate-global.json).
+# Self-hosted Renovate for the repositories of zystem: one scheduled run over
+# the repositories the GitHub App "zystem-renovatebot" can reach, narrowed by
+# autodiscoverFilter in renovate-global.json. This repository is private: its
+# logs name the repositories, private ones among them.
 # Only outgoing requests: no webhook, no public endpoint.
 #
 # Needs (see docs/github-app.md):
-#   variable RENOVATE_APP_ID            the App's id
+#   variable RENOVATE_APP_CLIENT_ID     the App's Client ID (Iv23...); until it
+#                                       is set, RENOVATE_APP_ID is used
 #   secret   RENOVATE_APP_PRIVATE_KEY   the App's private key (.pem)
 #   variable RENOVATE_USERNAME          <app-slug>[bot]
 #   variable RENOVATE_GIT_AUTHOR        <app-slug>[bot] <<bot-user-id>+<app-slug>[bot]@users.noreply.github.com>
 #
 # The App token lives 1 hour; the job stops after 50 minutes, and runs never
-# overlap (the next waits).
+# overlap (the next waits). The verdict comes from Renovate's own report
+# (tools/check_report.py): a run that processed no repository, or recorded an
+# error, fails.
 on:
   schedule:
     - cron: "23 */4 * * *"
@@ -40,7 +44,8 @@ jobs:
         id: token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          app-id: ${{ vars.RENOVATE_APP_ID }}
+          # GitHub takes the Client ID or the App ID as the issuer of the JWT
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID || vars.RENOVATE_APP_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
       # tools/ is mounted read-only at /opt/zystem-tools: the only command
@@ -58,3 +63,18 @@ jobs:
           RENOVATE_USERNAME: ${{ vars.RENOVATE_USERNAME }}
           RENOVATE_GIT_AUTHOR: ${{ vars.RENOVATE_GIT_AUTHOR }}
           LOG_LEVEL: info
+      - name: The verdict from Renovate's report
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/check_report.py /tmp/renovate-report/report.json --junit build/junit/renovate.xml
+      - name: The JUnit file is complete
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/junit_check.py build/junit renovate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: renovate-report
+          path: |
+            /tmp/renovate-report/report.json
+            build/junit
+          if-no-files-found: warn
+          retention-days: 14
