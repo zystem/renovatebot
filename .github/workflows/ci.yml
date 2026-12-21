@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: tests of the helpers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests
+        run: python3 -I tools/run_tests.py --junit build/junit/tools.xml
+      - name: The verdict from the JUnit XML
+        if: ${{ !cancelled() }}
+        run: python3 -I tools/junit_check.py build/junit tools
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: junit-tools
+          path: build/junit
+          if-no-files-found: error
+
+  # the global config and this repository's config, checked by Renovate itself
+  # (the same image as the scheduled run)
+  config:
+    name: renovate config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # without a file argument it checks renovate.json as a repository config;
+      # with one, the file as the global config
+      - name: renovate.json (repository config)
+        run: >-
+          docker run --rm --volume "$GITHUB_WORKSPACE:/src:ro" --workdir /src
+          --entrypoint renovate-config-validator
+          ghcr.io/renovatebot/renovate:45.47.1@sha256:fa31fbeacf826308933f68530dbac64c0a5a794be7a749e5d7e0a827bbe05249
+          --strict
+      - name: renovate-global.json (global config)
+        run: >-
+          docker run --rm --volume "$GITHUB_WORKSPACE:/src:ro" --workdir /src
+          --entrypoint renovate-config-validator
+          ghcr.io/renovatebot/renovate:45.47.1@sha256:fa31fbeacf826308933f68530dbac64c0a5a794be7a749e5d7e0a827bbe05249
+          --strict renovate-global.json
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.12"
+          cache: false
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12

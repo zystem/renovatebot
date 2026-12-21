@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-global-schema.json",
+  "platform": "github",
+  "autodiscover": true,
+  "autodiscoverFilter": ["zystem/renovatebot", "zystem/nim-posixglob"],
+  "onboarding": false,
+  "requireConfig": "required",
+  "branchPrefix": "renovatebot/",
+  "platformCommit": "enabled",
+  "allowedCommands": ["^python3 -I /opt/zystem-tools/nim_sha\\.py$"],
+  "packageRules": [
+    {
+      "description": "The NIM_SHA256 next to NIM_VERSION in the Dockerfiles, in the same branch (tools/nim_sha.py)",
+      "matchDepNames": ["nim-lang/Nim"],
+      "postUpgradeTasks": {
+        "commands": ["python3 -I /opt/zystem-tools/nim_sha.py"],
+        "fileFilters": ["**/Dockerfile*"],
+        "executionMode": "branch",
+        "installTools": {
+          "python": {}
+        }
+      }
+    }
+  ]
+}

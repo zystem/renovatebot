@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "packageRules": [
+    {
+      "description": "Keep the runner label (ubuntu-24.04): a new runner is a decision, not an update",
+      "matchDatasources": ["github-runners"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "The Renovate image the workflow runs (renovate-version: <version>@<digest>)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/(renovate|ci)\\.yml$/"],
+      "matchStrings": [
+        "(?:renovate-version: \"?|ghcr\\.io/renovatebot/renovate:)(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[0-9a-f]{64})\"?"
+      ],
+      "depNameTemplate": "ghcr.io/renovatebot/renovate",
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
