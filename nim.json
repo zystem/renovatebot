@@ -1,0 +1,221 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "zystem: Nim projects (github>zystem/renovatebot:nim). The Nim version in workflows and Dockerfiles, the dependencies of the .nimble file, the runner label kept.",
+  "packageRules": [
+    {
+      "description": "Keep the runner label (ubuntu-24.04): a new runner is a decision, not an update",
+      "matchDatasources": [
+        "github-runners"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "One pull request for the Nim of the workflows and of the Dockerfiles",
+      "matchDepNames": [
+        "nim-lang/Nim"
+      ],
+      "groupName": "Nim"
+    },
+    {
+      "description": "nim package -> repository: bearssl_tls",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "bearssl_tls"
+      ],
+      "overridePackageName": "zystem/nim-bearssl-tls"
+    },
+    {
+      "description": "nim package -> repository: checksums",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "checksums"
+      ],
+      "overridePackageName": "nim-lang/checksums"
+    },
+    {
+      "description": "nim package -> repository: crunchy",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "crunchy"
+      ],
+      "overridePackageName": "guzba/crunchy"
+    },
+    {
+      "description": "nim package -> repository: db_connector",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "db_connector"
+      ],
+      "overridePackageName": "nim-lang/db_connector"
+    },
+    {
+      "description": "nim package -> repository: guildenstern",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "guildenstern"
+      ],
+      "overridePackageName": "olliNiinivaara/GuildenStern"
+    },
+    {
+      "description": "nim package -> repository: kubeclient (not in the registry)",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "kubeclient"
+      ],
+      "overridePackageName": "zystem/nim-kubeclient"
+    },
+    {
+      "description": "nim package -> repository: nimgrpc",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "nimgrpc"
+      ],
+      "overridePackageName": "zystem/nimgrpc"
+    },
+    {
+      "description": "nim package -> repository: nimja",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "nimja"
+      ],
+      "overridePackageName": "enthus1ast/nimja"
+    },
+    {
+      "description": "nim package -> repository: posixglob",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "posixglob"
+      ],
+      "overridePackageName": "zystem/nim-posixglob"
+    },
+    {
+      "description": "nim package -> repository: promlite",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "promlite"
+      ],
+      "overridePackageName": "zystem/nim-promlite"
+    },
+    {
+      "description": "nim package -> repository: protobuf_serialization",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "protobuf_serialization"
+      ],
+      "overridePackageName": "status-im/nim-protobuf-serialization"
+    },
+    {
+      "description": "nim package -> repository: unittest2",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "unittest2"
+      ],
+      "overridePackageName": "status-im/nim-unittest2"
+    },
+    {
+      "description": "nim package -> repository: yaml",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "yaml"
+      ],
+      "overridePackageName": "flyx/NimYAML"
+    },
+    {
+      "description": "nim package -> repository: yyjson",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "yyjson"
+      ],
+      "overridePackageName": "zystem/nim-yyjson"
+    },
+    {
+      "description": "nim package -> repository: zippy",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchDepNames": [
+        "zippy"
+      ],
+      "overridePackageName": "guzba/zippy"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "The Nim of the workflows (nim-version: \"2.2.4\")",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "nim-version:\\s*\"?(?<currentValue>\\d+\\.\\d+\\.\\d+)\"?"
+      ],
+      "depNameTemplate": "nim-lang/Nim",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "The Nim of a Dockerfile (ARG NIM_VERSION=2.2.4); the NIM_SHA256 next to it is written by tools/nim_sha.py",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile[^/]*$/"
+      ],
+      "matchStrings": [
+        "ARG NIM_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "nim-lang/Nim",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "description": "Dependencies by URL and tag in a .nimble file (requires \"https://github.com/o/r#v1.2.3\")",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)[^/]+\\.nimble$/"
+      ],
+      "matchStrings": [
+        "\"https://github\\.com/(?<depName>[^/\"#]+/[^/\"#]+)#(?<currentValue>v?\\d[^\"]*)\""
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "description": "Dependencies pinned by name in a .nimble file (requires \"yyjson == 1.0.0\"); the repository of each name is in packageRules (tools/nim_registry.py). A minimum (>=) is a decision of the project and is not touched.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)[^/]+\\.nimble$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[A-Za-z][A-Za-z0-9_]*)\\s*==\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v?(?<version>\\d+\\.\\d+\\.\\d+)$"
+    }
+  ]
+}

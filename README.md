@@ -39,10 +39,20 @@ run (at most 4 hours, or press "Run workflow").
 
 ## Bring a repository in
 
-1. The repository has a `renovate.json` (Renovate runs only
-   where one exists: `requireConfig: required`, no onboarding pull request).
-   The shape for a Nim project is in the README of
-   [zystem/ci](https://github.com/zystem/ci#how-to-call-them-by-commit-hash-never-by-tag-or-branch).
+1. The repository has a `renovate.json` (Renovate runs only where one exists:
+   `requireConfig: required`, no onboarding pull request). For a Nim project
+   it is:
+
+   ```json
+   {
+     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+     "extends": ["config:best-practices", "github>zystem/renovatebot:nim"]
+   }
+   ```
+
+   plus the project's own rules, if any. The preset is read from this private
+   repository with the App's token, so only this Renovate can use it (the
+   hosted Mend app cannot).
 2. Add it to `autodiscoverFilter` in [`renovate-global.json`](renovate-global.json)
    (a pull request here).
 3. The App already reaches every repository of zystem (it is installed on
@@ -51,6 +61,44 @@ run (at most 4 hours, or press "Run workflow").
    Configure), or there are two bots and two Dependency Dashboards.
 5. Watch the first run: the Dependency Dashboard issue appears and the first
    pull requests come from `renovatebot/…` branches.
+
+## The preset for Nim projects: nim.json
+
+[`nim.json`](nim.json) holds what every Nim project needs, in one place:
+
+| What | How |
+|---|---|
+| The Nim version in workflows (`nim-version: "2.2.4"`) and Dockerfiles (`ARG NIM_VERSION=2.2.4`) | regex managers, one grouped pull request "Nim"; the `NIM_SHA256` by `tools/nim_sha.py` |
+| Dependencies by URL and tag (`requires "https://github.com/o/r#v1.2.3"`) | regex manager, github-tags of that repository |
+| Dependencies pinned by name (`requires "yyjson == 1.0.0"`) | regex manager; the repository of each name is a `packageRule` with `overridePackageName`, filled from the [registry of Nim packages](https://github.com/nim-lang/packages) by `tools/nim_registry.py` |
+| The runner label | kept (`ubuntu-24.04` is a decision, not an update) |
+
+A minimum (`requires "zippy >= 0.10.0"`, `requires "nim >= 2.2.4"`) is the
+project's decision and is not touched; only exact pins (`==`) get pull
+requests.
+
+A new package name used with `==`:
+
+```
+python3 -I tools/nim_registry.py add NAME            # its repository from the registry
+python3 -I tools/nim_registry.py add NAME --repo OWNER/REPO   # not in the registry
+python3 -I tools/nim_registry.py check               # CI runs it on every change
+```
+
+A name that is not in the table is looked up as a repository called NAME and
+shows as a lookup failure in the Dependency Dashboard, not silently skipped.
+`bearssl` is left out on purpose: the registry points at status-im/nim-bearssl,
+while zystem uses its own fork with four-number tags.
+
+Run on 2026-12-21: Renovate 45.47.1 with `platform=local` (lookup only, no
+writes) on a copy of imagepin with this preset found:
+
+```
+imagepin.nimble  zystem/nim-kubeclient  v0.2.0 -> v0.5.1
+imagepin.nimble  yyjson                 1.0.0  -> 1.0.1
+imagepin.nimble  promlite               0.2.0  -> 0.3.3
+imagepin.nimble  unittest2              0.3.0  -> (none)
+```
 
 ## The Nim SHA-256
 
@@ -105,6 +153,8 @@ key.
 | [`.github/workflows/renovate.yml`](.github/workflows/renovate.yml) | the scheduled run |
 | [`renovate-global.json`](renovate-global.json) | the global config: which repositories, the allowed command, the Nim rule |
 | [`renovate.json`](renovate.json) | this repository's own config (Renovate updates its actions and its own image) |
+| [`nim.json`](nim.json) | the preset for Nim projects (`github>zystem/renovatebot:nim`) |
+| [`tools/nim_registry.py`](tools/nim_registry.py) | the name -> repository table of `nim.json` |
 | [`tools/nim_sha.py`](tools/nim_sha.py) | the NIM_SHA256 helper |
 | [`tools/check_report.py`](tools/check_report.py) | the verdict of a run, from Renovate's report |
 | [`docs/github-app.md`](docs/github-app.md) | setting up the App |

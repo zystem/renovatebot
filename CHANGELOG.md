@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `nim.json`, the preset for Nim projects (`github>zystem/renovatebot:nim`):
+  the Nim version in workflows and Dockerfiles, dependencies by URL and tag,
+  dependencies pinned by name through the registry of Nim packages
+  (`tools/nim_registry.py`, checked in CI), the runner label kept.
+
 - The repository is private and the App is on all repositories (the owner's
   choice, 2026-12-21); `scorecard.yml` removed (Scorecard publishes only for
   public repositories).
