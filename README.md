@@ -132,7 +132,7 @@ The value is the one imagepin's Dockerfile already carries for Nim 2.4.2.
 four settings of this repository. Only the owner can create the App and its
 key.
 
-## What was run, and what was not (2026-12-21)
+## What was run, and what was not (2026-12-24)
 
 - Run: the tests of `tools/` (JUnit XML); `tools/nim_sha.py` against
   nim-lang.org, on this machine and inside the pinned Renovate image;
@@ -141,10 +141,21 @@ key.
 - Run for real (2026-12-21, run 50879049455): Renovate found
   zystem/nim-posixglob and zystem/renovatebot, extracted 21 and 19
   dependencies, and created a Dependency Dashboard in each.
+- Run for real (2026-12-21, run 50887909875): `tools/check_report.py` on the
+  report of that run: ok, nim-posixglob and renovatebot onboarded.
+- Run for real (reported by the nim-posixglob session, 2026-12-24): the preset
+  `github>zystem/renovatebot:nim` was read from this private repository with the
+  App's token. Renovate saw zystem/ci v0.1.2 and Nim 2.2.4 -> 2.4.4 in
+  nim-posixglob (two workflow files and a Dockerfile) and a pull request of
+  its own, zystem-ci v0.1.2 in renovatebot (#7), was merged.
 - Not run: Renovate's `installTools` for python and `nim_sha.py` inside a
-  real run (no Nim update has had its turn yet; nim-posixglob's Dockerfile
-  has no `ARG NIM_VERSION` yet), `tools/check_report.py` on a real report
-  (added after that run).
+  real run (the Nim 2.4.4 pull request of nim-posixglob waits for the
+  schedule, Mondays before 06:00 UTC, 2026-12-28).
+- Seen, not understood for certain: with the hosted Mend app still on a
+  repository, a pull request of the Mend app showed in the dashboard as
+  "PR Edited (Blocked)" (nim-posixglob #22). The likely cause is that the two
+  Renovates take each other's commits for a manual edit; removing the hosted
+  app is the step that settles it.
 
 ## Files
 
