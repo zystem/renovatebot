@@ -1,0 +1,16 @@
+name: scorecard
+on:
+  push:
+    branches: [main]
+  branch_protection_rule:
+  schedule:
+    - cron: "52 5 * * 2"
+permissions: read-all
+jobs:
+  scorecard:
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+    uses: zystem/ci/.github/workflows/scorecard.yml@39804df978e2027b9e4b13363166f47f346b7f17 # v0.1.2

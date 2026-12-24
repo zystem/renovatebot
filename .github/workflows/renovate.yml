@@ -2,8 +2,9 @@ name: renovate
 
 # Self-hosted Renovate for the repositories of zystem: one scheduled run over
 # the repositories the GitHub App "zystem-renovatebot" can reach, narrowed by
-# autodiscoverFilter in renovate-global.json. This repository is private: its
-# logs name the repositories, private ones among them.
+# autodiscoverFilter in renovate-global.json. This repository is public, so
+# its logs and report name every repository processed: only public
+# repositories may be in the filter.
 # Only outgoing requests: no webhook, no public endpoint.
 #
 # Needs (see docs/github-app.md):
@@ -19,7 +20,7 @@ name: renovate
 # error, fails.
 on:
   schedule:
-    - cron: "23 */4 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:

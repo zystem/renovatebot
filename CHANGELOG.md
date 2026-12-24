@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The repository is public (the owner's choice, 2026-12-24). The schedule is every
+  hour (`23 * * * *`): minutes of a public repository are not limited, and a
+  run of 13 repositories took 6 min 43 s (run 51635681698). `scorecard.yml`
+  is back (the shared one of zystem/ci v0.1.2). Only public repositories may
+  be in `autodiscoverFilter`: the logs and the report are public.
+
 - `nim.json`, the preset for Nim projects (`github>zystem/renovatebot:nim`):
   the Nim version in workflows and Dockerfiles, dependencies by URL and tag,
   dependencies pinned by name through the registry of Nim packages

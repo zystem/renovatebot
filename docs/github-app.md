@@ -72,7 +72,7 @@ gh api /users/zystem-renovatebot%5Bbot%5D --jq .id
 ## 4. Install it
 
 App page → **Install App** → zystem. Installed on 2026-12-21 on **All
-repositories**; this repository is private for that reason. Which
+repositories**. Which
 repositories Renovate touches is decided by `autodiscoverFilter`.
 
 ## 5. The first run
