@@ -8,14 +8,14 @@ command puts the right `NIM_SHA256` next to a new `NIM_VERSION` in a
 Dockerfile, so a Nim update is one green pull request instead of a red one.
 
 **Use it** for a repository of zystem that is on Renovate (the Nim projects;
-the others use Dependabot). This repository is **private** (set by the owner
-on 2026-12-21): its Actions logs and the run's report name every repository
-Renovate processes, private ones among them, so they are not public. The App
-is installed on all repositories of zystem; `autodiscoverFilter` decides which
-ones Renovate touches.
+the others use Dependabot). This repository is **public** (set by the owner
+on 2026-12-24; it was private from 2026-12-21): its Actions logs and the run's
+report name every repository Renovate processes, so **only public repositories
+go into `autodiscoverFilter`**. The App is installed on all repositories of
+zystem; `autodiscoverFilter` decides which ones Renovate touches.
 
 ```
-schedule (every 4 h) / button
+schedule (every hour) / button
         │
         ▼
 .github/workflows/renovate.yml  (this repository)
@@ -35,7 +35,7 @@ schedule (every 4 h) / button
 
 Only outgoing requests (GitHub API, registries, nim-lang.org): no webhook, no
 public endpoint. A click in the Dependency Dashboard takes effect at the next
-run (at most 4 hours, or press "Run workflow").
+run (at most 1 hour, or press "Run workflow").
 
 ## Bring a repository in
 
@@ -50,9 +50,7 @@ run (at most 4 hours, or press "Run workflow").
    }
    ```
 
-   plus the project's own rules, if any. The preset is read from this private
-   repository with the App's token, so only this Renovate can use it (the
-   hosted Mend app cannot).
+   plus the project's own rules, if any. The preset is read from this repository (public).
 2. Add it to `autodiscoverFilter` in [`renovate-global.json`](renovate-global.json)
    (a pull request here).
 3. The App already reaches every repository of zystem (it is installed on
@@ -144,7 +142,7 @@ key.
 - Run for real (2026-12-21, run 50887909875): `tools/check_report.py` on the
   report of that run: ok, nim-posixglob and renovatebot onboarded.
 - Run for real (reported by the nim-posixglob session, 2026-12-24): the preset
-  `github>zystem/renovatebot:nim` was read from this private repository with the
+  `github>zystem/renovatebot:nim` was read from this repository (then private) with the
   App's token. Renovate saw zystem/ci v0.1.2 and Nim 2.2.4 -> 2.4.4 in
   nim-posixglob (two workflow files and a Dockerfile) and a pull request of
   its own, zystem-ci v0.1.2 in renovatebot (#7), was merged.
