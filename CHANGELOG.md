@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `nim.json`: the manager for `requires "https://github.com/o/r#TAG"` took a commit
+  hash that starts with a digit (about 10 of 16) for a version, for example
+  `nim-bearssl-tls#411348fc…` in nimgrpc. It now needs a dotted version
+  (`v0.2.0`, `0.3.1`); a hash is left alone. Found by the nimgrpc session on
+  2026-12-25; `tests/test_nim_preset.py` runs the regexes on real lines (it fails
+  on the old one). Not seen: what a real run did with such a line.
+
 - The repository is public (the owner's choice, 2026-12-24). The schedule is every
   hour (`23 * * * *`): minutes of a public repository are not limited, and a
   run of 13 repositories took 6 min 43 s (run 51635681698). `scorecard.yml`
