@@ -15,7 +15,8 @@
     "zystem/imagepin",
     "zystem/kubik",
     "zystem/ringstore",
-    "zystem/CiNim"
+    "zystem/CiNim",
+    "zystem/nim-bearssl"
   ],
   "onboarding": false,
   "requireConfig": "required",
