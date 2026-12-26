@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `zystem/nim-bearssl` in `autodiscoverFilter`. It is a fork, and Renovate skips a fork in
+  autodiscover mode even when it has a `renovate.json`, unless that file has
+  `"forkProcessing": "enabled"` (Renovate docs, forkProcessing). Not run: the
+  first run on it.
+
 - `nim.json`: the manager for `requires "https://github.com/o/r#TAG"` took a commit
   hash that starts with a digit (about 10 of 16) for a version, for example
   `nim-bearssl-tls#411348fc…` in nimgrpc. It now needs a dotted version
