@@ -13,4 +13,4 @@ jobs:
       id-token: write
       contents: read
       actions: read
-    uses: zystem/ci/.github/workflows/scorecard.yml@39804df978e2027b9e4b13363166f47f346b7f17 # v0.1.2
+    uses: zystem/ci/.github/workflows/scorecard.yml@c67981f49812c00dd958b433df9c6ef9ec0dbc01 # v0.1.7
